@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#ed531c" stroke-width="3.25" stroke-linecap="round" stroke-linejoin="round">
+  <style>
+    @media (max-width: 23px) {
+      svg { stroke-width: 4.4 }
+      .seams { stroke-width: 2.7 }
+    }
+  </style>
+  <defs>
+    <clipPath id="hoop-icon"><path d="M0 33.5H17Q34 21.5 51 33.5H68V68H0Z"/></clipPath>
+  </defs>
+  <g transform="rotate(-8 34 42)">
+    <g clip-path="url(#hoop-icon)">
+      <g transform="rotate(-23 34 42)">
+        <circle cx="34" cy="42" r="19"/>
+        <path d="M34 23v38M15 42h38"/>
+        <path class="seams" d="M20.5 28.65a15.6 15.6 0 0 1 0 26.7M47.5 28.65a15.6 15.6 0 0 0 0 26.7"/>
+      </g>
+    </g>
+    <path d="m8 13.6 26-7.6 26 7.6-26 7.6zM17 16.23V33.5Q34 21.5 51 33.5V16.23"/>
+  </g>
+  <path d="M4.3 17.5v13"/>
+  <path d="m4.3 29.57-1.9 6.3h3.8z" stroke-width="1.65" fill="#ed531c"/>
+</svg>

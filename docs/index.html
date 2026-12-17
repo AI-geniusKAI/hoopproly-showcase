@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="KAI’s single-camera basketball replay project. Inspect a reconstructed pose from frame 105 and explore the limits of monocular depth estimation.">
+<title>Hoopproly — Single-camera 3D replay by KAI</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header id="header">
+  <div class="wrap bar">
+    <a class="brand" href="#overview" aria-label="Hoopproly home"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#ed531c" stroke-width="3.25" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <clipPath id="hoop-top"><path d="M0 33.5H17Q34 21.5 51 33.5H68V68H0Z"/></clipPath>
+  </defs>
+  <g transform="rotate(-8 34 42)">
+    <g clip-path="url(#hoop-top)">
+      <g transform="rotate(-23 34 42)">
+        <circle cx="34" cy="42" r="19"/>
+        <path d="M34 23v38M15 42h38M20.5 28.65a15.6 15.6 0 0 1 0 26.7M47.5 28.65a15.6 15.6 0 0 0 0 26.7"/>
+      </g>
+    </g>
+    <path d="m8 13.6 26-7.6 26 7.6-26 7.6zM17 16.23V33.5Q34 21.5 51 33.5V16.23"/>
+  </g>
+  <path d="M4.3 17.5v13"/>
+  <path d="m4.3 29.57-1.9 6.3h3.8z" stroke-width="1.65" fill="#ed531c"/>
+</svg>Hoopproly</a>
+    <nav id="navigation" aria-label="Main"><a href="#overview" aria-current="location">Overview</a><a href="#method">Method</a><a href="#replay-checks">Replay checks</a><a href="#research">Research</a></nav>
+    <a class="gh" href="https://github.com/AI-geniusKAI/hoopproly-showcase" target="_blank" rel="noopener noreferrer"><svg class="ico i-github" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M12 .8a11.5 11.5 0 0 0-3.64 22.41c.57.1.78-.25.78-.55v-2.14c-3.21.7-3.89-1.36-3.89-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.34.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.06 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0C17.04 5.22 18 5.53 18 5.53c.62 1.6.23 2.77.11 3.06.74.81 1.18 1.84 1.18 3.1 0 4.42-2.7 5.39-5.27 5.68.42.36.78 1.07.78 2.15v3.14c0 .3.21.66.79.55A11.5 11.5 0 0 0 12 .8Z"/></svg> GitHub <svg class="ico i-upRight" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    <button id="menu" aria-expanded="false" aria-controls="navigation" aria-label="Menu"><svg class="ico i-menu" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18M3 16h18"/></svg><svg class="ico i-x" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+  </div>
+</header>
+<main id="main">
+<section id="overview" aria-labelledby="title">
+  <div class="wrap hero">
+    <div class="intro">
+      <div class="byline"><span class="slash"></span><a href="https://github.com/AI-geniusKAI" target="_blank" rel="noopener noreferrer">KAI</a><span class="divide">/</span>HKUST</div>
+      <h1 id="title">A jump shot<br> in <em>3D.</em></h1>
+      <p>I could feel when my jump shot was off. It took me much longer to realise I was favouring one leg. I built Hoopproly to see whether 3D replay from a single camera could help players spot subtle changes like that sooner and train more safely.</p>
+      <div class="actions">
+        <a href="media/demo.mp4" class="cta" data-film="0"><svg class="ico i-play" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M5 4.5c0-1.5 1.1-2.1 2.3-1.4l13.1 7.6c1 .6 1 2 0 2.6L7.3 20.9C6.1 21.6 5 21 5 19.5Z"/></svg>Watch full demo<span>0:32</span></a>
+        <a class="quiet" href="#method">How it works <svg class="ico i-down" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
+      </div>
+    </div>
+    <figure id="visual">
+      <div id="player">
+        <div id="stage">
+          <video id="orbit" muted playsinline loop preload="metadata" poster="media/cover.png" src="media/orbit-105.mp4" aria-label="Frame 105. The video stays fixed as the virtual camera circles two renderings of the same pose." controls></video>
+          <input type="range" id="turn" min="0" max="360" step="1" value="305" aria-label="Virtual camera angle in degrees" aria-describedby="figure-caption">
+        </div>
+        <div id="controls">
+          <button id="run" class="player-action" aria-label="Play orbit" title="Play orbit"><svg class="ico i-play" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M5 4.5c0-1.5 1.1-2.1 2.3-1.4l13.1 7.6c1 .6 1 2 0 2.6L7.3 20.9C6.1 21.6 5 21 5 19.5Z"/></svg><svg class="ico i-pause" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M5 4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1ZM14 4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1Z"/></svg></button>
+          <span class="tip"><svg class="ico i-orbit" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 17c4.4-.4 8-2.3 8-5 0-2.9-4.5-5-10-5S2 9.1 2 12c0 2.7 3.6 4.6 8 5M7 13.5 10.5 17 7 20"/></svg>Drag to rotate</span>
+          <div class="angles" role="group" aria-label="Jump to camera angle">
+            <button data-angle="0" aria-label="Front view, 0 degrees" title="Front view">0°</button><button data-angle="90" aria-label="Side view, 90 degrees" title="Side view">90°</button><button data-angle="180" aria-label="Rear view, 180 degrees" title="Rear view">180°</button><button data-angle="270" aria-label="Opposite side view, 270 degrees" title="Opposite side view">270°</button>
+          </div>
+          <button id="expand" class="player-action" aria-label="Full screen" title="Full screen"><svg class="ico i-expand" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg><svg class="ico i-collapse" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4m16 0h-5V4M4 15h5v5m6 0v-5h5"/></svg></button>
+        </div>
+      </div>
+      <figcaption id="figure-caption"><span class="figno">FRAME 105</span><span>Stephen Curry after landing. Only the virtual camera moves.</span></figcaption>
+    </figure>
+  </div>
+</section>
+<section id="method" class="section">
+  <div class="wrap">
+    <div class="intro-row"><div><span class="label">Method</span><h2>From footage to pose</h2></div><p><a id="side" href="#visual">Turn the view to 90°</a> and look at the knees. Both models use the same estimate of how far the knees extend in front of the hips. Neither view provides an independent check on depth.</p></div>
+    <div class="process"><article><div class="sketch" aria-hidden="true"><svg viewBox="0 0 180 108" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><g transform="translate(0,2)"><path d="M37 90V20h106v70z" class="faint"/><path d="M54 20H37v16m89-16h17v16M37 74v16h17m72 0h17V74"/><path d="M73 75h35V28H73Z" stroke-dasharray="3 4" class="colour"/>
+<g class="pale"><circle cx="119" cy="43" r="4"/><path d="M119 48v14l-5 17m5-17 6 17m-13-21 7-8 10 6M52 37v38m-6-19 6-9 9 8m-9 8-6 13m6-13 6 13"/><circle cx="52" cy="33" r="4"/></g>
+<circle cx="91" cy="37" r="5"/><path d="M87 43 80 33l1-12m6 22 10 1 6-11-8-9m-8 19 1 18m9-17-2 17h-7l-3 10-6 13h4m12-23 2 12-3 10h5"/><circle cx="89" cy="17" r="7" class="ball"/><path d="M83 17h12M89 10q5 7 0 14" class="seam"/><path class="colfill" d="M70 25h6v6h-6zM105 25h6v6h-6zM70 72h6v6h-6zM105 72h6v6h-6z"/></g></svg></div><h3><span>01</span>Track one player</h3><p>I built an iOS app to record or import a shot. I linked Apple Vision detections across frames so I can lock on to one player, correct the selection or leave a gap if I lose track.</p></article><article><div class="sketch" aria-hidden="true"><svg viewBox="0 0 180 108" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M33 66 145 6M33 66l108 29M33 66l79-22M33 66l68 16" class="faint" stroke-dasharray="3 4"/><path d="m72 25 37-7v71l-37 8Z" class="plane"/><path d="m97 24-9 25 7 22-9 18M145 20l-17 26 14 18-10 26" class="pale"/><path d="m145 20-48 4m31 22-40 3m54 15-47 7m37 19L86 89" class="faint" stroke-dasharray="3 4"/><path d="m97 24-9 25 7 22-9 18" class="colour"/><g class="lightdots"><circle cx="97" cy="24" r="3"/><circle cx="88" cy="49" r="3"/><circle cx="95" cy="71" r="3"/><circle cx="86" cy="89" r="3"/></g><path d="M21 60h10v12H21zm10 3 6-3v12l-6-3"/><g class="dots"><circle cx="145" cy="20" r="3"/><circle cx="128" cy="46" r="3"/><circle cx="142" cy="64" r="3"/><circle cx="132" cy="90" r="3"/></g></svg></div><h3><span>02</span>Estimate the pose</h3><p>I keep 2D landmarks visible alongside the estimated 3D pose and flag predicted joints with yellow squares. When a hand overlaps the ball, I use wrist motion and nearby frames to estimate the ball’s position.</p></article><article><div class="sketch" aria-hidden="true"><svg viewBox="0 0 180 108" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path class="faint" d="m35 74 54-18 57 18-57 23ZM89 56v41m-54-23h111m-84-9 55 21M61 85l55-20"/><path class="colour" d="M121 47c15 3 24 8 24 14 0 7-12 13-30 16m7 4-7-4 5-6M61 47c-15 3-25 8-25 14 0 7 12 13 30 16" /><path d="M86 32 74 22l-2-13 7 2m7 21 16 2 3-13-10-6m-9 17-1 21 12 1 5-20M85 53l-1 12-5 14h-5m23-25-1 13-5 13h-5"/><circle cx="94" cy="24" r="5"/><g class="dots"><circle cx="74" cy="22" r="2.4"/><circle cx="86" cy="32" r="2.4"/><circle cx="102" cy="34" r="2.4"/><circle cx="105" cy="21" r="2.4"/><circle cx="85" cy="53" r="2.4"/><circle cx="97" cy="54" r="2.4"/><circle cx="84" cy="65" r="2.4"/><circle cx="96" cy="67" r="2.4"/><circle cx="79" cy="79" r="2.4"/><circle cx="91" cy="80" r="2.4"/></g></svg></div><h3><span>03</span>Link the views</h3><p>I used AVFoundation and RealityKit to build a macOS viewer. I can step through a shot on a shared timeline and rotate both views of the 17-joint pose together.</p></article></div>
+    <details class="implementation"><summary><svg class="ico i-plus" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg>Implementation notes <span>Swift · SwiftUI · Replay 18.23</span></summary>
+      <div class="notes"><div><h4>Temporal smoothing</h4><p>In Replay 18.23, I experimented with smoothing the upper body. I fit the head, shoulders, elbows and wrists relative to the pelvis, giving less weight to outliers and uncertain detections. The Standard setting uses roughly 105–150 ms on either side of each frame, depending on the joint. The fit uses future frames, so I apply it during replay. I split the fit at gaps and keep the original pose in segments shorter than three frames.</p></div><div><h4>Experimental constraints</h4><p>For this film I used Standard smoothing and Fixed view. With a stationary camera and the whole player visible, I can estimate a floor plane and adjust the displayed legs at contact. I also constrain how the hands sit relative to the ball. Smoothing leaves the original detections intact.</p></div></div>
+    </details>
+  </div>
+</section>
+<section id="replay-checks" class="section">
+  <div class="wrap">
+    <div class="intro-row"><div><span class="label">Replay checks</span><h2>Where the model can slip</h2></div><p>I checked ball tracking and smoothing in Replay 18.23. Both clips, Curry and Quick Shot, were part of development, so these checks tell me little about performance on new players.</p></div>
+    <div class="case">
+      <div class="case-copy">
+        <h3>Which ball is the player holding?</h3>
+        <p>A second ball crosses in front of Curry’s legs. In frames 32–40, the tracker kept following the ball in his hands. Local image evidence supported five estimates. The other four relied on motion cues.</p>
+        <p>Across the wider interval of frames 31–41, the projected ball centre was at most <strong>12.9 pixels</strong> from a manual mark in the source image. Its depth remains uncertain.</p>
+        <a href="media/demo.mp4#t=21.5" class="inline" data-film="21.5" data-still><svg class="ico i-play" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M5 4.5c0-1.5 1.1-2.1 2.3-1.4l13.1 7.6c1 .6 1 2 0 2.6L7.3 20.9C6.1 21.6 5 21 5 19.5Z"/></svg>Inspect both balls <span>00:21.5</span></a>
+      </div>
+      <figure><a class="film-still" href="media/demo.mp4#t=24.3" data-film="24.3" data-still aria-label="Inspect the ball and hand in the film at 24.3 seconds"><img src="media/frames/flight.png" width="1920" height="1080" loading="lazy" alt="The macOS viewer shows the ball above Curry’s head next to the reconstructed skeleton and body."></a><figcaption><span class="figno">FRAMES 60–61</span><span>A gap remains between the model’s left hand and the ball.</span></figcaption></figure>
+    </div>
+    <div class="case smoothing">
+      <div class="case-copy">
+        <h3>What does smoothing cost?</h3>
+        <p>Standard smoothing reduced the variation in upper-body motion in both clips. On Quick Shot, the distance from the right shoulder to the right wrist peaked <strong>seven frames earlier</strong>, moving from frame 74 to 67.</p>
+        <p>The graph captures genuine acceleration as well as jitter. A lower value tells me little about 3D accuracy. I’d also need an independent observation to know when the ball left the hand.</p>
+      </div>
+      <figure class="chart">
+        <div class="chart-head"><h4>Upper-body motion in side view</h4><div class="key"><span>Off</span><span>Standard</span></div></div>
+        <div class="chart-note">RMS second difference · pixels</div>
+        <div class="measure"><div class="name">Curry<small>105 frames</small></div><div class="bars"><div><span class="sr">Off</span><i style="width:75.55651%"></i>12.253</div><div><span class="sr">Standard</span><i style="width:36.60973%"></i>5.937</div></div></div><div class="measure"><div class="name">Quick Shot<small>116 frames</small></div><div class="bars"><div><span class="sr">Off</span><i style="width:100.00000%"></i>16.217</div><div><span class="sr">Standard</span><i style="width:49.68243%"></i>8.057</div></div></div>
+        <details><summary><svg class="ico i-plus" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg>Test conditions</summary><p>I projected nine upper-body landmarks into a 936 × 904 pixel view with the virtual camera fixed at 90° and the 3D ball enabled. I took the root mean square of second differences over successive triples of frames. I ran this test separately on each complete clip. In frames 55–74, the shoulder-to-wrist distance first reached 90% of its unsmoothed peak at frame 57 for Curry and frame 59 for Quick Shot. Those crossings stayed the same with smoothing, even as the peak shifted on Quick Shot.</p></details>
+      </figure>
+    </div>
+  </div>
+</section>
+<section id="research" class="section">
+  <div class="wrap research-grid">
+    <div><span class="label">Research</span><h2>What I’d test next</h2><p class="bio">I’m <a href="https://github.com/AI-geniusKAI" target="_blank" rel="noopener noreferrer">KAI</a>, a Computer Engineering undergraduate at HKUST with an extended major in Artificial Intelligence.</p></div>
+    <div class="experiments">
+      <article><span class="micro">Proposed study &nbsp; / &nbsp; 01</span><h3>Can one camera pick up a change in knee bend?</h3><p>I’d record repeated jump shots with three calibrated, synchronised cameras. Hoopproly would see just one view. I’d triangulate independently labelled joints from the other two to get reference angles for hip and knee flexion.</p><p>For players held out during development, I’d check whether the model captures the direction and size of changes between shots. I’d report median absolute error in degrees and the proportion of frames with an estimate for each phase, from the initial dip to landing. I’d also record disagreements between annotators and gaps in the reference.</p></article>
+      <article><span class="micro">Wearable sensing &nbsp; / &nbsp; 02</span><h3>Could head motion help when the wrist is hidden?</h3><p>I built an experimental iOS mode to align head motion recorded by AirPods with events in the video. The Curry replay uses video alone.</p><p>I’d compare two models on the same shots, one using video alone and one also using head acceleration and angular velocity. I’d label ball release independently from an unobstructed view, then report median absolute timing error and coverage separately for visible and occluded wrists.</p></article>
+    </div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><a class="brand" href="#overview"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#ed531c" stroke-width="3.25" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <clipPath id="hoop-foot"><path d="M0 33.5H17Q34 21.5 51 33.5H68V68H0Z"/></clipPath>
+  </defs>
+  <g transform="rotate(-8 34 42)">
+    <g clip-path="url(#hoop-foot)">
+      <g transform="rotate(-23 34 42)">
+        <circle cx="34" cy="42" r="19"/>
+        <path d="M34 23v38M15 42h38M20.5 28.65a15.6 15.6 0 0 1 0 26.7M47.5 28.65a15.6 15.6 0 0 0 0 26.7"/>
+      </g>
+    </g>
+    <path d="m8 13.6 26-7.6 26 7.6-26 7.6zM17 16.23V33.5Q34 21.5 51 33.5V16.23"/>
+  </g>
+  <path d="M4.3 17.5v13"/>
+  <path d="m4.3 29.57-1.9 6.3h3.8z" stroke-width="1.65" fill="#ed531c"/>
+</svg>Hoopproly</a><a class="footer-credit" href="https://github.com/AI-geniusKAI" target="_blank" rel="noopener noreferrer">KAI · HKUST</a><a href="https://github.com/AI-geniusKAI/hoopproly-showcase" target="_blank" rel="noopener noreferrer">GitHub <svg class="ico i-upRight" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a class="toplink" href="#overview">Back to top <svg class="ico i-up" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V4m-7 7 7-7 7 7"/></svg></a></div></footer>
+<dialog id="cinema" aria-labelledby="film-heading">
+  <div class="film-bar"><h2 id="film-heading">Hoopproly Replay</h2><span>32 s · Silent</span><button id="close" aria-label="Close film"><svg class="ico i-x" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
+  <video id="demo" muted playsinline controls preload="none" src="media/demo.mp4" poster="media/frames/shot.png" aria-label="Full demo. The jump shot, frame 105 orbit and a quarter-speed replay."></video>
+  <div class="chapters" aria-label="Film chapters"><button data-time="0"><span>00:00</span> Jump shot</button><button data-time="5"><span>00:05</span> 360° orbit</button><button data-time="19"><span>00:19</span> Slow replay</button></div>
+  <details><summary><svg class="ico i-text" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h11"/></svg>Visual transcript <svg class="ico i-arrowdown" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8 8 8-8"/></svg></summary><div class="transcript">
+    <p><b>00:00–00:04</b> Stephen Curry takes a jump shot. The tracking overlay, skeleton and body move together. “Can one camera capture a jump shot in 3D?”</p>
+    <p><b>00:04–00:19</b> The video freezes at frame 105 after landing. From 00:05 to 00:18 the virtual camera makes a full turn. The close-up was rendered separately with the same Replay 18.23 models and camera.</p>
+    <p><b>00:19–00:29.6</b> At quarter speed, another ball passes Curry’s legs as he raises the ball in his hands. “The skeleton and body share the same 3D estimate.”</p>
+    <p><b>00:29.6–00:32</b> The landing returns. “How closely would these joint positions match a multi-camera reference?”</p>
+  </div></details>
+</dialog>
+</body></html>
